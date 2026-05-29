@@ -1,0 +1,438 @@
+{
+  "name": "Jerry Approved Lead Processor",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "31d5f6c8-17e9-4810-a730-7d3cc710f8b0",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "17UxGl_-Rqva9_BSNkzpEKjqLZL-Jmzwxp-3aEsw4ZrA",
+          "mode": "list",
+          "cachedResultName": "jerry_automation_leads_new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17UxGl_-Rqva9_BSNkzpEKjqLZL-Jmzwxp-3aEsw4ZrA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1661035618,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17UxGl_-Rqva9_BSNkzpEKjqLZL-Jmzwxp-3aEsw4ZrA/edit#gid=1661035618"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "dbd3d04c-d090-43c5-afae-8fa4827462f6",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "N9Kf8vyuljIqMiJp",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items\n  .filter(item => {\n    const approvalStatus = String(item.json[\"Approval Status\"] || \"\").trim();\n    const calendarCreated = String(item.json[\"Calendar Created\"] || \"\").trim();\n\n    return approvalStatus === \"Approved\" && calendarCreated === \"No\";\n  })\n  .map(item => {\n    const dateValue = String(item.json[\"Appointment Date\"] || \"\").trim();\n    const timeValue = String(item.json[\"Appointment Time\"] || \"\").trim();\n\n    const [month, day, yearRaw] = dateValue.split(\"/\");\n    const year = yearRaw.length === 2 ? \"20\" + yearRaw : yearRaw;\n\n    const timeMatch = timeValue.match(/^(\\d{1,2}):(\\d{2})\\s*(AM|PM)$/i);\n\n    if (!month || !day || !year || !timeMatch) {\n      throw new Error(`Invalid appointment date/time: ${dateValue} ${timeValue}`);\n    }\n\n    let hour = parseInt(timeMatch[1], 10);\n    const minute = timeMatch[2];\n    const ampm = timeMatch[3].toUpperCase();\n\n    if (ampm === \"PM\" && hour !== 12) hour += 12;\n    if (ampm === \"AM\" && hour === 12) hour = 0;\n\n    const pad = value => String(value).padStart(2, \"0\");\n\n    const start = `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${minute}:00`;\n\n    const endHour = hour + 1;\n    const end = `${year}-${pad(month)}-${pad(day)}T${pad(endHour)}:${minute}:00`;\n\n    item.json.appointmentStart = start;\n    item.json.appointmentEnd = end;\n\n    return item;\n  });"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "b95e2707-444a-46c2-8060-05015eba531b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "jerrylorenzo2494@gmail.com",
+          "mode": "list",
+          "cachedResultName": "jerrylorenzo2494@gmail.com"
+        },
+        "start": "={{ $json[\"appointmentStart\"] }}",
+        "end": "={{ $json[\"appointmentEnd\"] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        624,
+        0
+      ],
+      "id": "e57aab70-5c92-483e-a119-28b4b6106efc",
+      "name": "Create an event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "Qz18dAvQiHFVHe3O",
+          "name": "Google Calendar OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "17UxGl_-Rqva9_BSNkzpEKjqLZL-Jmzwxp-3aEsw4ZrA",
+          "mode": "list",
+          "cachedResultName": "jerry_automation_leads_new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17UxGl_-Rqva9_BSNkzpEKjqLZL-Jmzwxp-3aEsw4ZrA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1661035618,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17UxGl_-Rqva9_BSNkzpEKjqLZL-Jmzwxp-3aEsw4ZrA/edit#gid=1661035618"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Calendar Created": "Yes",
+            "Calendar Event ID": "={{ $('Create an event').item.json.id }}",
+            "row_number": "={{ $('Code in JavaScript').item.json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Request Type",
+              "displayName": "Request Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Preferred Date",
+              "displayName": "Preferred Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Preferred Time",
+              "displayName": "Preferred Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Business Type",
+              "displayName": "Business Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Appointment Date",
+              "displayName": "Appointment Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Appointment Time",
+              "displayName": "Appointment Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service Requested",
+              "displayName": "Service Requested",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approval Status",
+              "displayName": "Approval Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Calendar Created",
+              "displayName": "Calendar Created",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Calendar Event ID",
+              "displayName": "Calendar Event ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Follow-up Date",
+              "displayName": "Follow-up Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        0
+      ],
+      "id": "90155947-f4c7-40ec-bf12-af3135e0ccb1",
+      "name": "Mark Calendar Created",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "N9Kf8vyuljIqMiJp",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "7102624493",
+        "text": "=✅ Appointment created  Name: {{ $('Code in JavaScript').item.json[\"Name\"] }} Service: {{ $('Code in JavaScript').item.json[\"Service Requested\"] }} Date: {{ $('Code in JavaScript').item.json[\"Appointment Date\"] }} Time: {{ $('Code in JavaScript').item.json[\"Appointment Time\"] }} Phone: {{ $('Code in JavaScript').item.json[\"Phone\"] }}  Calendar Created: Yes",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "e498093a-159e-406f-81d5-84200b686aab",
+      "name": "Send a text message",
+      "webhookId": "55c9a1d5-5d91-4d2d-a91e-7ca980ef0a81",
+      "credentials": {
+        "telegramApi": {
+          "id": "poFP4Y0qLb119Myp",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Create an event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event": {
+      "main": [
+        [
+          {
+            "node": "Mark Calendar Created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Calendar Created": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "133fa739-b82e-4d6c-a9e4-bf7081c1b6b3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "257df466b919d23f04dbde8ad5d1cc1c50f60b88cd9736d024414569bc820d23"
+  },
+  "id": "mirAi1yvEI9FDhs3",
+  "tags": []
+}

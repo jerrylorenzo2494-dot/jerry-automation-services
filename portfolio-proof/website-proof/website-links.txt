@@ -1,0 +1,16 @@
+Live website:
+https://jerry-automation-services.netlify.app/
+
+GitHub repo:
+https://github.com/jerrylorenzo2494-dot/jerry-automation-services
+
+Main n8n workflows:
+- Jerry Website Lead Capture
+- Jerry Daily Lead Summary
+- Jerry Follow-up Reminder
+
+Spreadsheet:
+jerry_automation_leads
+
+YT
+https://youtu.be/Fx7YT9Pq7Ag

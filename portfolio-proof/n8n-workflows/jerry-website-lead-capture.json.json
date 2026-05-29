@@ -1,0 +1,325 @@
+{
+  "name": "Jerry Website Lead Capture",
+  "nodes": [
+    {
+      "parameters": {
+        "chatId": "7102624493",
+        "text": "=🚨 New website lead received  Name: {{ $('Website Form Webhook').item.json.body.name }} Phone: {{ $('Website Form Webhook').item.json.body.phone }} Email: {{ $('Website Form Webhook').item.json.body.email }}  Business Type: {{ $('Website Form Webhook').item.json.body.businessType }} Request: {{ $('Website Form Webhook').item.json.body.automationGoal }} Budget: {{ $('Website Form Webhook').item.json.body.budget }}  Message: {{ $('Website Form Webhook').item.json.body.message }}  Source: {{ $('Website Form Webhook').item.json.body.source }} Status: New",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "6df26a1b-e0aa-4efc-b0fb-1b4678034e4c",
+      "name": "Telegram Alert",
+      "webhookId": "bf108e0f-5d1a-4b09-a2f0-9b755dcbe5e9",
+      "credentials": {
+        "telegramApi": {
+          "id": "poFP4Y0qLb119Myp",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jerry-intake",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8b20956a-ba93-41ac-b839-29ad1028ba66",
+      "name": "Website Form Webhook",
+      "webhookId": "f390fba6-83f7-4adb-a90b-05f63e13b5b3"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "17UxGl_-Rqva9_BSNkzpEKjqLZL-Jmzwxp-3aEsw4ZrA",
+          "mode": "list",
+          "cachedResultName": "jerry_automation_leads_new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17UxGl_-Rqva9_BSNkzpEKjqLZL-Jmzwxp-3aEsw4ZrA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1661035618,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17UxGl_-Rqva9_BSNkzpEKjqLZL-Jmzwxp-3aEsw4ZrA/edit#gid=1661035618"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('Website Form Webhook').item.json.body.submittedAt }}",
+            "Name": "={{ $('Website Form Webhook').item.json.body.name }}",
+            "Phone": "={{ $('Website Form Webhook').item.json.body.phone }}",
+            "Email": "={{ $('Website Form Webhook').item.json.body.email }}",
+            "Request Type": "={{ $('Website Form Webhook').item.json.body.automationGoal }}",
+            "Business Type": "={{ $('Website Form Webhook').item.json.body.businessType }}",
+            "Budget": "={{ $('Website Form Webhook').item.json.body.budget }}",
+            "Message": "={{ $('Website Form Webhook').item.json.body.message }}",
+            "Approval Status": "Pending",
+            "Calendar Created": "No",
+            "Status": "New",
+            "Source": "Jerry Automation Services Contact Form"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Request Type",
+              "displayName": "Request Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Preferred Date",
+              "displayName": "Preferred Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Preferred Time",
+              "displayName": "Preferred Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Business Type",
+              "displayName": "Business Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Appointment Date",
+              "displayName": "Appointment Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Appointment Time",
+              "displayName": "Appointment Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service Requested",
+              "displayName": "Service Requested",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approval Status",
+              "displayName": "Approval Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Calendar Created",
+              "displayName": "Calendar Created",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Calendar Event ID",
+              "displayName": "Calendar Event ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Follow-up Date",
+              "displayName": "Follow-up Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "280ab1a7-01ce-43d8-91e0-7dfa67327d5a",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "N9Kf8vyuljIqMiJp",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Website Form Webhook": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "df2bfcfb-31ba-4ea6-b9b0-c0aa378cd750",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "257df466b919d23f04dbde8ad5d1cc1c50f60b88cd9736d024414569bc820d23"
+  },
+  "id": "BsvoA1GsRW60tvjM",
+  "tags": []
+}

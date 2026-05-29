@@ -1,0 +1,140 @@
+{
+  "name": "Jerry Follow-up Reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2d275cbd-d0fa-4357-a3dd-efd330dd5040",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "17UxGl_-Rqva9_BSNkzpEKjqLZL-Jmzwxp-3aEsw4ZrA",
+          "mode": "list",
+          "cachedResultName": "jerry_automation_leads_new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17UxGl_-Rqva9_BSNkzpEKjqLZL-Jmzwxp-3aEsw4ZrA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1661035618,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17UxGl_-Rqva9_BSNkzpEKjqLZL-Jmzwxp-3aEsw4ZrA/edit#gid=1661035618"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "79c7ccb0-b14e-4adf-9652-b809a8a5802e",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "N9Kf8vyuljIqMiJp",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.all().map(item => item.json);\n\nconst today = new Date();\ntoday.setHours(0, 0, 0, 0);\n\nconst dueLeads = [];\n\nfor (const lead of leads) {\n  const followUpDateRaw = (lead[\"Follow-up Date\"] || \"\").toString().trim();\n  const status = (lead.Status || \"\").toString().trim();\n\n  // Skip if no follow-up date\n  if (!followUpDateRaw) continue;\n\n  // Skip closed leads\n  const closedStatuses = [\"won\", \"lost\", \"not qualified\"];\n  if (closedStatuses.includes(status.toLowerCase())) continue;\n\n  const followUpDate = new Date(followUpDateRaw);\n  followUpDate.setHours(0, 0, 0, 0);\n\n  // If invalid date, skip\n  if (isNaN(followUpDate.getTime())) continue;\n\n  // Due today or overdue\n  if (followUpDate <= today) {\n    dueLeads.push({\n      name: lead.Name || \"No name\",\n      phone: lead.Phone || \"No phone\",\n      email: lead.Email || \"No email\",\n      businessType: lead[\"Business Type\"] || \"Not specified\",\n      status: status || \"No status\",\n      followUpDate: followUpDateRaw,\n      notes: lead.Notes || \"\",\n    });\n  }\n}\n\nlet message = \"\";\n\nif (dueLeads.length === 0) {\n  message = `✅ Follow-up Reminder\n\nNo follow-ups due today.`;\n} else {\n  message = `⚠️ Follow-up Reminder\n\nYou have ${dueLeads.length} lead(s) to follow up today:\n\n${dueLeads.map((lead, index) => {\n  return `${index + 1}. ${lead.name}\nStatus: ${lead.status}\nBusiness: ${lead.businessType}\nPhone: ${lead.phone}\nEmail: ${lead.email}\nFollow-up Date: ${lead.followUpDate}\nNotes: ${lead.notes || \"No notes\"}`;\n}).join(\"\\n\\n\")}\n\nReminder: Update the lead status after following up.`;\n}\n\nreturn [\n  {\n    json: {\n      message,\n      dueCount: dueLeads.length,\n      dueLeads,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "1437d9b9-c3b8-47dd-8ad3-c3805b15532b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "chatId": "7102624493",
+        "text": "={{ $json.message }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "2f53d755-60dc-4faf-80ae-55c2ce3267fb",
+      "name": "Send a text message",
+      "webhookId": "27bd4ff7-6521-493b-92ec-d99c3e0caeb1",
+      "credentials": {
+        "telegramApi": {
+          "id": "poFP4Y0qLb119Myp",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c165da60-9157-460e-b973-c0262f2e8112",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "257df466b919d23f04dbde8ad5d1cc1c50f60b88cd9736d024414569bc820d23"
+  },
+  "id": "nxqdkfUcB37UM69J",
+  "tags": []
+}

@@ -496,7 +496,7 @@ function App() {
           <div className="video-shell" data-reveal>
             <div className="video-frame">
               <iframe
-                src="https://www.youtube.com/embed/PASTE_VIDEO_ID_HERE"
+                src="https://www.youtube.com/embed/Fx7YT9Pq7Ag"
                 title="Automation workflow video"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
